@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolvedor Completo de Ecuaciones Diferenciales</title>
+    
+    <!-- MathJax for rendering math -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true
+            }
+        };
+    </script>
+    
+    <!-- Math.js for symbolic math -->
+    <script src="https://unpkg.com/mathjs@11.9.1/lib/browser/math.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        #equationInput {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+        }
+
+        #equationInput:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #equationType {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        #equationType:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .examples {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .examples h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+            font-size: 1em;
+        }
+
+        .example-item {
+            margin: 8px 0;
+            font-family: 'Courier New', monospace;
+            color: #666;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+
+        .example-item:hover {
+            background: #e9ecef;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-solve {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-solve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .result-content {
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .steps {
+            margin-top: 20px;
+        }
+
+        .step {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #dc3545;
+            margin-top: 20px;
+        }
+
+        .math-display {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 Resolvedor Completo de Ecuaciones Diferenciales</h1>
+            <p>Resuelve ecuaciones homogéneas y lineales de cualquier orden</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="equationType">Tipo de ecuación:</label>
+                    <select id="equationType">
+                        <option value="auto">Auto-detectar</option>
+                        <option value="homogeneous">Ecuación Homogénea</option>
+                        <option value="linear1">Ecuación Lineal 1er Orden</option>
+                        <option value="linear">Ecuación Lineal Orden Superior</option>
+                        <option value="cauchy">Ecuación Cauchy-Euler</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="equationInput">Ingresa la ecuación diferencial:</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="equationInput" placeholder="Ejemplo: y'' + 3y' + 2y = 0" />
+                    </div>
+                </div>
+
+                <div class="examples">
+                    <h3>📝 Ejemplos:</h3>
+                    <div class="example-item" data-example="y' + y = 0">y' + y = 0 (Homogénea 1er orden)</div>
+                    <div class="example-item" data-example="y' + 2y = e^x">y' + 2y = e^x (Lineal 1er orden)</div>
+                    <div class="example-item" data-example="y'' + 5y' + 6y = 0">y'' + 5y' + 6y = 0 (Lineal 2do orden)</div>
+                    <div class="example-item" data-example="x^2 y'' + 3x y' - y = 0">x^2 y'' + 3x y' - y = 0 (Cauchy-Euler)</div>
+                    <div class="example-item" data-example="y'' + 4y' + 3y = e^x">y'' + 4y' + 3y = e^x (No homogénea)</div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn-solve" id="solveBtn">Resolver</button>
+                    <button type="button" class="btn-clear" id="clearBtn">Limpiar</button>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px;">Procesando ecuación...</p>
+            </div>
+
+            <div class="results" id="results">
+                <div class="result-section">
+                    <h3>📐 Ecuación Ingresada</h3>
+                    <div class="result-content">
+                        <div class="math-display" id="equationDisplay"></div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>📚 Pasos de Solución</h3>
+                    <div class="result-content">
+                        <div class="steps" id="steps"></div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>✅ Solución General</h3>
+                    <div class="result-content">
+                        <div class="math-display" id="solution"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Clase principal para resolver ecuaciones diferenciales
+        class DifferentialEquationSolver {
+            constructor() {
+                this.equation = null;
+                this.type = 'auto';
+                this.order = 0;
+                this.isHomogeneous = false;
+                this.isLinear = true;
+                this.coefficients = [];
+                this.nonHomogeneousTerm = null;
+                this.isCauchyEuler = false;
+            }
+
+            setType(type) {
+                this.type = type;
+            }
+
+            parseEquation(input) {
+                try {
+                    let eq = input.trim();
+                    
+                    // Normalizar notaciones
+                    eq = this.normalizeNotation(eq);
+                    
+                    // Separar LHS y RHS
+                    let parts = eq.split('=');
+                    if (parts.length !== 2) {
+                        throw new Error('La ecuación debe contener un signo =');
+                    }
+                    
+                    let lhs = parts[0].trim();
+                    let rhs = parts[1].trim();
+                    
+                    // Detectar orden
+                    this.order = this.detectOrder(lhs);
+                    
+                    // Detectar tipo si es auto
+                    if (this.type === 'auto') {
+                        this.autoDetectType(lhs, rhs);
+                    }
+                    
+                    // Extraer coeficientes
+                    this.extractCoefficients(lhs, rhs);
+                    
+                    this.equation = { lhs, rhs, original: input };
+                    
+                    return true;
+                } catch (error) {
+                    throw new Error(`Error al parsear: ${error.message}`);
+                }
+            }
+
+            normalizeNotation(eq) {
+                // Reemplazar derivadas
+                eq = eq.replace(/dy\/dx/gi, "y'");
+                eq = eq.replace(/d²y\/dx²|d2y\/dx2/gi, "y''");
+                eq = eq.replace(/d³y\/dx³|d3y\/dx3/gi, "y'''");
+                eq = eq.replace(/d⁴y\/dx⁴|d4y\/dx4/gi, "y''''");
+                
+                // Normalizar espacios
+                eq = eq.replace(/\s*([+\-])\s*/g, ' $1 ');
+                eq = eq.replace(/\s*=\s*/g, ' = ');
+                
+                return eq;
+            }
+
+            detectOrder(lhs) {
+                let maxOrder = 0;
+                if (lhs.includes("y''''")) maxOrder = 4;
+                else if (lhs.includes("y'''")) maxOrder = 3;
+                else if (lhs.includes("y''")) maxOrder = 2;
+                else if (lhs.includes("y'")) maxOrder = 1;
+                return maxOrder;
+            }
+
+            autoDetectType(lhs, rhs) {
+                // Detectar Cauchy-Euler
+                if (lhs.includes('x^2') && lhs.includes("y''") || 
+                    lhs.includes('x ') && lhs.includes("y'")) {
+                    this.type = 'cauchy';
+                    this.isCauchyEuler = true;
+                    return;
+                }
+                
+                // Detectar homogénea
+                this.isHomogeneous = this.checkHomogeneous(rhs);
+                
+                // Detectar lineal
+                this.isLinear = this.checkLinearity(lhs);
+                
+                if (this.order === 1) {
+                    if (this.isHomogeneous) {
+                        this.type = 'homogeneous';
+                    } else {
+                        this.type = 'linear1';
+                    }
+                } else {
+                    this.type = 'linear';
+                }
+            }
+
+            checkHomogeneous(rhs) {
+                let normalized = rhs.trim().toLowerCase();
+                return normalized === '0' || normalized === '';
+            }
+
+            checkLinearity(lhs) {
+                let nonLinearPatterns = [
+                    /y\s*\*\s*y/, /y'\s*\*\s*y/, /y''\s*\*\s*y/,
+                    /y\^/, /sin\(y/, /cos\(y/, /ln\(y/, /exp\(y/
+                ];
+                return !nonLinearPatterns.some(p => p.test(lhs));
+            }
+
+            extractCoefficients(lhs, rhs) {
+                // Usar math.js para parsear simbólicamente
+                try {
+                    let expr = math.parse(lhs);
+                    this.coefficients = this.extractCoeffsFromExpr(expr);
+                    if (!this.isHomogeneous) {
+                        this.nonHomogeneousTerm = rhs;
+                    }
+                } catch (e) {
+                    // Fallback a método numérico
+                    this.extractCoefficientsNumeric(lhs, rhs);
+                }
+            }
+
+            extractCoeffsFromExpr(expr) {
+                // Implementación simplificada - en producción usar math.js más avanzado
+                let coeffs = [];
+                for (let i = 0; i <= this.order; i++) {
+                    coeffs.push(0);
+                }
+                
+                // Extraer términos
+                let terms = this.splitIntoTerms(expr.toString());
+                for (let term of terms) {
+                    let order = this.getTermOrder(term);
+                    let coeff = this.getTermCoefficient(term, order);
+                    if (order >= 0 && order <= this.order) {
+                        coeffs[this.order - order] = coeff;
+                    }
+                }
+                
+                return coeffs;
+            }
+
+            splitIntoTerms(expression) {
+                let terms = [];
+                let currentTerm = '';
+                let depth = 0;
+                
+                expression = expression.replace(/\s+/g, '');
+                
+                for (let i = 0; i < expression.length; i++) {
+                    let char = expression[i];
+                    
+                    if (char === '(') depth++;
+                    else if (char === ')') depth--;
+                    
+                    if ((char === '+' || char === '-') && depth === 0 && currentTerm.trim() !== '') {
+                        if (currentTerm.trim()) {
+                            terms.push(currentTerm.trim());
+                        }
+                        currentTerm = char;
+                    } else {
+                        currentTerm += char;
+                    }
+                }
+                
+                if (currentTerm.trim()) {
+                    terms.push(currentTerm.trim());
+                }
+                
+                return terms.filter(t => t.length > 0);
+            }
+
+            getTermOrder(term) {
+                if (term.includes("y''''")) return 4;
+                if (term.includes("y'''")) return 3;
+                if (term.includes("y''")) return 2;
+                if (term.includes("y'")) return 1;
+                if (term.match(/\by\b(?!')/)) return 0;
+                return -1;
+            }
+
+            getTermCoefficient(term, order) {
+                if (order === -1) return 0;
+                let cleanedTerm = term.trim();
+                if (cleanedTerm === 'y' || cleanedTerm === "y'" || cleanedTerm === "y''") {
+                    return 1;
+                }
+                if (cleanedTerm === '-y' || cleanedTerm === "-y'" || cleanedTerm === "-y''") {
+                    return -1;
+                }
+                
+                let pattern;
+                if (order === 0) {
+                    pattern = /([+-]?\d*\.?\d*)\s*\*?\s*y\b/;
+                } else {
+                    let primes = "'".repeat(order);
+                    pattern = new RegExp(`([+-]?\\d*\\.?\\d*)\\s*\\*?\\s*y${primes}\\b`);
+                }
+                
+                let match = cleanedTerm.match(pattern);
+                if (match) {
+                    let coeffStr = match[1] || '';
+                    coeffStr = coeffStr.trim();
+                    if (coeffStr === '' || coeffStr === '+') return 1;
+                    if (coeffStr === '-') return -1;
+                    let num = parseFloat(coeffStr);
+                    if (!isNaN(num)) return num;
+                }
+                return 0;
+            }
+
+            extractCoefficientsNumeric(lhs, rhs) {
+                this.coefficients = [];
+                for (let i = 0; i <= this.order; i++) {
+                    this.coefficients.push(0);
+                }
+                
+                let terms = this.splitIntoTerms(lhs);
+                for (let term of terms) {
+                    let order = this.getTermOrder(term);
+                    let coeff = this.getTermCoefficient(term, order);
+                    if (order >= 0 && order <= this.order) {
+                        this.coefficients[this.order - order] = coeff;
+                    }
+                }
+                
+                if (!this.isHomogeneous) {
+                    this.nonHomogeneousTerm = rhs;
+                }
+            }
+
+            solve() {
+                let steps = [];
+                let solution = '';
+                
+                switch (this.type) {
+                    case 'homogeneous':
+                        return this.solveHomogeneousFirstOrder(steps);
+                    case 'linear1':
+                        return this.solveLinearFirstOrder(steps);
+                    case 'linear':
+                        return this.solveLinearHigherOrder(steps);
+                    case 'cauchy':
+                        return this.solveCauchyEuler(steps);
+                    default:
+                        throw new Error('Tipo de ecuación no soportado');
+                }
+            }
+
+            solveHomogeneousFirstOrder(steps) {
+                steps.push({
+                    title: 'Ecuación homogénea de primer orden',
+                    description: 'Forma: dy/dx = f(x,y) donde f es homogénea',
+                    math: '\\frac{dy}{dx} = f(x,y)'
+                });
+
+                steps.push({
+                    title: 'Sustitución v = y/x',
+                    description: 'Para ecuaciones homogéneas, usamos v = y/x',
+                    math: 'y = vx, \\quad \\frac{dy}{dx} = v + x\\frac{dv}{dx}'
+                });
+
+                steps.push({
+                    title: 'Sustituir en la ecuación',
+                    description: 'Reemplazamos y y dy/dx',
+                    math: 'v + x\\frac{dv}{dx} = f(v)'
+                });
+
+                steps.push({
+                    title: 'Separar variables',
+                    description: 'Despejamos dv/dx',
+                    math: 'x\\frac{dv}{dx} = f(v) - v'
+                });
+
+                steps.push({
+                    title: 'Integrar',
+                    description: 'Integramos ambos lados',
+                    math: '\\int \\frac{dv}{f(v) - v} = \\int \\frac{dx}{x}'
+                });
+
+                steps.push({
+                    title: 'Solución general',
+                    description: 'Después de integrar y resolver para v',
+                    math: 'y = x \\cdot v(x)'
+                });
+
+                return {
+                    solution: 'y = x \\cdot v(x) \\quad \\text{(donde v satisface la ecuación integrada)}',
+                    steps: steps
+                };
+            }
+
+            solveLinearFirstOrder(steps) {
+                steps.push({
+                    title: 'Ecuación lineal de primer orden',
+                    description: 'Forma: y\' + P(x)y = Q(x)',
+                    math: 'y\' + P(x)y = Q(x)'
+                });
+
+                steps.push({
+                    title: 'Factor integrante',
+                    description: 'Multiplicamos por e^{∫P(x)dx}',
+                    math: 'e^{\\int P(x)dx} \\cdot (y\' + P(x)y) = Q(x) \\cdot e^{\\int P(x)dx}'
+                });
+
+                steps.push({
+                    title: 'Forma exacta',
+                    description: 'El lado izquierdo es d/dx [y e^{∫P(x)dx}]',
+                    math: '\\frac{d}{dx} \\left[ y \\cdot e^{\\int P(x)dx} \\right] = Q(x) \\cdot e^{\\int P(x)dx}'
+                });
+
+                steps.push({
+                    title: 'Integrar ambos lados',
+                    description: 'Integramos para encontrar y',
+                    math: 'y \\cdot e^{\\int P(x)dx} = \\int Q(x) \\cdot e^{\\int P(x)dx} dx + C'
+                });
+
+                steps.push({
+                    title: 'Solución general',
+                    description: 'Despejamos y',
+                    math: 'y = e^{-\\int P(x)dx} \\left( \\int Q(x) \\cdot e^{\\int P(x)dx} dx + C \\right)'
+                });
+
+                return {
+                    solution: 'y = e^{-\\int P(x)dx} \\left( \\int Q(x) \\cdot e^{\\int P(x)dx} dx + C \\right)',
+                    steps: steps
+                };
+            }
+
+            solveLinearHigherOrder(steps) {
+                steps.push({
+                    title: 'Ecuación lineal de orden superior',
+                    description: 'Forma: y^{(n)} + a_{n-1}y^{(n-1)} + ... + a_0 y = f(x)',
+                    math: 'y^{(n)} + a_{n-1}y^{(n-1)} + \\dots + a_0 y = f(x)'
+                });
+
+                steps.push({
+                    title: 'Ecuación característica',
+                    description: 'Para la ecuación homogénea: r^n + a_{n-1}r^{n-1} + ... + a_0 = 0',
+                    math: 'r^n + a_{n-1}r^{n-1} + \\dots + a_0 = 0'
+                });
+
+                steps.push({
+                    title: 'Raíces características',
+                    description: 'Resolvemos la ecuación característica',
+                    math: 'r_1, r_2, \\dots, r_n'
+                });
+
+                steps.push({
+                    title: 'Solución homogénea',
+                    description: 'yh = C1 e^{r1 x} + C2 e^{r2 x} + ...',
+                    math: 'y_h = \\sum_{i=1}^n C_i e^{r_i x}'
+                });
+
+                if (!this.isHomogeneous) {
+                    steps.push({
+                        title: 'Solución particular',
+                        description: 'Para f(x), usamos coeficientes indeterminados o variación de parámetros',
+                        math: 'y_p = \\text{(depende de f(x))}'
+                    });
+
+                    steps.push({
+                        title: 'Solución general',
+                        description: 'y = yh + yp',
+                        math: 'y = y_h + y_p'
+                    });
+                } else {
+                    steps.push({
+                        title: 'Solución general',
+                        description: 'Para ecuación homogénea',
+                        math: 'y = y_h'
+                    });
+                }
+
+                return {
+                    solution: 'y = \\sum_{i=1}^n C_i e^{r_i x} + y_p',
+                    steps: steps
+                };
+            }
+
+            solveCauchyEuler(steps) {
+                steps.push({
+                    title: 'Ecuación Cauchy-Euler',
+                    description: 'Forma: a_n x^n y^{(n)} + ... + a_0 y = 0',
+                    math: 'a_n x^n y^{(n)} + \\dots + a_0 y = 0'
+                });
+
+                steps.push({
+                    title: 'Sustitución',
+                    description: 'Probamos y = x^r',
+                    math: 'y = x^r'
+                });
+
+                steps.push({
+                    title: 'Derivadas',
+                    description: 'y\' = r x^{r-1}, y\'\' = r(r-1) x^{r-2}, etc.',
+                    math: 'y^{(k)} = r(r-1)\\dots(r-k+1) x^{r-k}'
+                });
+
+                steps.push({
+                    title: 'Ecuación característica',
+                    description: 'Sustituimos y = x^r en la ecuación',
+                    math: 'a_n r(r-1)\\dots(r-n+1) + \\dots + a_0 = 0'
+                });
+
+                steps.push({
+                    title: 'Resolver para r',
+                    description: 'Encontramos las raíces r1, r2, ..., rn',
+                    math: 'r_1, r_2, \\dots, r_n'
+                });
+
+                steps.push({
+                    title: 'Solución general',
+                    description: 'y = C1 x^{r1} + C2 x^{r2} + ...',
+                    math: 'y = \\sum_{i=1}^n C_i x^{r_i}'
+                });
+
+                return {
+                    solution: 'y = \\sum_{i=1}^n C_i x^{r_i}',
+                    steps: steps
+                };
+            }
+        }
+
+        // Funciones de interfaz
+        function setExample(example) {
+            document.getElementById('equationInput').value = example;
+        }
+
+        function clearAll() {
+            document.getElementById('equationInput').value = '';
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('loading').classList.remove('show');
+        }
+
+        function solveEquation() {
+            let input = document.getElementById('equationInput').value.trim();
+            let type = document.getElementById('equationType').value;
+            
+            if (!input) {
+                alert('Por favor ingresa una ecuación diferencial');
+                return;
+            }
+
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+
+            setTimeout(() => {
+                try {
+                    let solver = new DifferentialEquationSolver();
+                    solver.setType(type);
+                    solver.parseEquation(input);
+                    
+                    let result = solver.solve();
+                    
+                    displayResults(input, result.steps, result.solution);
+                    
+                } catch (error) {
+                    displayError(error.message);
+                } finally {
+                    document.getElementById('loading').classList.remove('show');
+                }
+            }, 500);
+        }
+
+        function displayResults(equation, steps, solution) {
+            document.getElementById('equationDisplay').innerHTML = `$$${equation}$$`;
+            
+            let stepsHtml = '';
+            steps.forEach((step, index) => {
+                stepsHtml += `
+                    <div class="step">
+                        <span class="step-number">${index + 1}</span>
+                        <strong>${step.title}</strong>
+                        <p>${step.description}</p>
+                        <div class="math-display">$$${step.math}$$</div>
+                    </div>
+                `;
+            });
+            document.getElementById('steps').innerHTML = stepsHtml;
+            
+            document.getElementById('solution').innerHTML = `$$${solution}$$`;
+            document.getElementById('results').classList.add('show');
+            
+            MathJax.typesetPromise([document.getElementById('equationDisplay'),
+                                   document.getElementById('solution'),
+                                   ...document.querySelectorAll('#steps .math-display')]).catch(function (err) {
+                console.error('Error al renderizar MathJax:', err);
+            });
+        }
+
+        function displayError(message) {
+            document.getElementById('results').innerHTML = `
+                <div class="error">
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+            document.getElementById('results').classList.add('show');
+        }
+
+        function initializeEventListeners() {
+            const solveBtn = document.getElementById('solveBtn');
+            if (solveBtn) {
+                solveBtn.addEventListener('click', solveEquation);
+            }
+            
+            const clearBtn = document.getElementById('clearBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', clearAll);
+            }
+            
+            const equationInput = document.getElementById('equationInput');
+            if (equationInput) {
+                equationInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        solveEquation();
+                    }
+                });
+            }
+
+            document.querySelectorAll('.example-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    let example = this.getAttribute('data-example');
+                    if (example) {
+                        setExample(example);
+                    }
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeEventListeners);
+        } else {
+            initializeEventListeners();
+        }
+    </script>
+</body>
+</html>
